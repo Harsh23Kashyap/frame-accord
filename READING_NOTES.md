@@ -22,11 +22,13 @@ V=(c0*dv²+c1)/sqrt(c2*(ds/exp(c3*dv))²+c4*dl²)
 
 dv=mA/(mA+mB)*sqrt(vA²+vB²−2*vA*vB*cos(alpha)). Eq8 rotates the ego absolute position by its heading; Eq9 rotates the other absolute position by the other's heading; Eq6/7 subtract the two rotated positions. Constants c0..c4 are described as positive, but numerical values/calibration are not given. Eq10 describes a hierarchical risk distribution without an executable integration recipe. The paper does not supply enough detail to infer those choices.
 
-## Specific untested concern
+## Specific untested concern and frame-contract qualification
 
 Writing R(h) for the printed world-to-heading rotation, the printed offset is R(hA)*xA−R(hB)*xB. After translating both world positions by t, the offset changes by (R(hA)−R(hB))*t. With different headings it generally depends on the map origin. This algebra is a hypothesis about the literal printed coordinate convention, not evidence that the authors' implementation has a defect.
 
-A relative-coordinate alternative R(hA)*(xA−xB) is translation-invariant. A stronger control that first recenters both printed positions at the other vehicle gives the same expression algebraically. It must therefore be reported as a matching conventional control, not a novel superior risk algorithm. A deterministic coordinate-contract audit could be useful even without an efficacy gain.
+SectionIII.A explicitly consolidates detections into a unified ego-CAV frame. This substantially qualifies the concern: directly feeding arbitrary world positions into Eq8/9 can violate the pipeline's stated input convention. Do not call this an established defect in CooperRisk.
+
+A conventional adapter first recenters at the ego vehicle, rotates world positions into its heading frame, and makes headings relative to the ego. For the current two-vehicle query, it yields the offset R(hB)*(xA−xB), expressed in the other participant's heading frame. A one-step relative-coordinate implementation should match that stronger two-stage control. The initially considered R(hA)*(xA−xB) is also origin-invariant but can change the anisotropic risk field; it is retained as a non-equivalent heading-choice control, not assumed to be a correction. No efficacy or novelty advantage over a conventional adapter is implied.
 
 ## Artifact checks
 
@@ -36,4 +38,4 @@ The cited V2XPnP project is Zewei-Zhou/V2XPnP at62d216cd8132e1dbee41bfefb54f1917
 
 ## Proposed study boundary
 
-Test the literal printed Eq4–9 under passive coordinate changes on explicitly authored two-vehicle inputs and positive illustrative constants. Include same-heading controls, different-heading cases and coincident-position boundary cases. Compare with relative coordinates and the equivalent recentered printed control. Freeze all inputs, tolerances and algebra before execution. Report deterministic contract failures, including singularities; do not call an illustrative risk value a collision probability or a calibrated safety threshold. This does not evaluate cooperative perception, learned Gaussian predictions, MPC, roadway safety, CR/EPA/TOR or the paper's44.35% claim.
+Test the literal printed Eq4–9 under passive coordinate changes on explicitly authored two-vehicle inputs and positive illustrative constants. Include same-heading controls, different-heading cases and coincident-position boundary cases. Compare a participant-heading relative adapter with a conventional full world-to-ego conversion, plus an ego-heading relative control that is invariant but need not preserve the canonical field. Freeze all inputs, tolerances and algebra before execution. Report deterministic contract failures, including singularities; do not call an illustrative risk value a collision probability or a calibrated safety threshold. This does not evaluate cooperative perception, learned Gaussian predictions, MPC, roadway safety, CR/EPA/TOR or the paper's44.35% claim.

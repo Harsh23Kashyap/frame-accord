@@ -1,0 +1,329 @@
+{
+  "scenes": [
+    {
+      "id": "parallel-near",
+      "ego": [
+        0,
+        0
+      ],
+      "other": [
+        15,
+        0
+      ],
+      "ego_heading": 0,
+      "other_heading": 0,
+      "ego_speed": 10,
+      "other_speed": 8,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "parallel-offset",
+      "ego": [
+        30,
+        20
+      ],
+      "other": [
+        45,
+        23
+      ],
+      "ego_heading": 0,
+      "other_heading": 0,
+      "ego_speed": 10,
+      "other_speed": 8,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "crossing-origin",
+      "ego": [
+        -10,
+        0
+      ],
+      "other": [
+        0,
+        -10
+      ],
+      "ego_heading": 0,
+      "other_heading": 90,
+      "ego_speed": 8,
+      "other_speed": 8,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "crossing-shift",
+      "ego": [
+        100,
+        200
+      ],
+      "other": [
+        112,
+        212
+      ],
+      "ego_heading": 0,
+      "other_heading": 90,
+      "ego_speed": 8,
+      "other_speed": 10,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "head-on",
+      "ego": [
+        -15,
+        1
+      ],
+      "other": [
+        15,
+        -1
+      ],
+      "ego_heading": 0,
+      "other_heading": 180,
+      "ego_speed": 12,
+      "other_speed": 10,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "overtake",
+      "ego": [
+        3,
+        -1.8
+      ],
+      "other": [
+        12,
+        1.8
+      ],
+      "ego_heading": 15,
+      "other_heading": 0,
+      "ego_speed": 16,
+      "other_speed": 12,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "turning",
+      "ego": [
+        8,
+        3
+      ],
+      "other": [
+        10,
+        9
+      ],
+      "ego_heading": 30,
+      "other_heading": 120,
+      "ego_speed": 8,
+      "other_speed": 6,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "diagonal",
+      "ego": [
+        -20,
+        -20
+      ],
+      "other": [
+        -10,
+        5
+      ],
+      "ego_heading": 45,
+      "other_heading": -45,
+      "ego_speed": 10,
+      "other_speed": 10,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "stopped",
+      "ego": [
+        25,
+        25
+      ],
+      "other": [
+        28,
+        29
+      ],
+      "ego_heading": 0,
+      "other_heading": 90,
+      "ego_speed": 0,
+      "other_speed": 0,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "truck-cross",
+      "ego": [
+        0,
+        20
+      ],
+      "other": [
+        20,
+        0
+      ],
+      "ego_heading": -90,
+      "other_heading": 180,
+      "ego_speed": 7,
+      "other_speed": 9,
+      "ego_mass": 1500,
+      "other_mass": 6000
+    },
+    {
+      "id": "cyclist",
+      "ego": [
+        15,
+        -5
+      ],
+      "other": [
+        20,
+        -1
+      ],
+      "ego_heading": 30,
+      "other_heading": 60,
+      "ego_speed": 10,
+      "other_speed": 4,
+      "ego_mass": 1500,
+      "other_mass": 80
+    },
+    {
+      "id": "close-parallel",
+      "ego": [
+        100,
+        100
+      ],
+      "other": [
+        100.25,
+        100.1
+      ],
+      "ego_heading": 60,
+      "other_heading": 60,
+      "ego_speed": 2,
+      "other_speed": 1,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    },
+    {
+      "id": "coincident-boundary",
+      "ego": [
+        10,
+        20
+      ],
+      "other": [
+        10,
+        20
+      ],
+      "ego_heading": 0,
+      "other_heading": 90,
+      "ego_speed": 1,
+      "other_speed": 2,
+      "ego_mass": 1500,
+      "other_mass": 1500
+    }
+  ],
+  "coefficients": [
+    {
+      "id": "base",
+      "c": [
+        1,
+        1,
+        1,
+        0.05,
+        1
+      ]
+    },
+    {
+      "id": "longitudinal-weight",
+      "c": [
+        0.5,
+        4,
+        4,
+        0.1,
+        1
+      ]
+    },
+    {
+      "id": "lateral-weight",
+      "c": [
+        2,
+        1,
+        1,
+        0.02,
+        4
+      ]
+    },
+    {
+      "id": "severity-floor",
+      "c": [
+        1,
+        4,
+        1,
+        0.05,
+        1
+      ]
+    }
+  ],
+  "translations": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      10,
+      -10
+    ],
+    [
+      -10,
+      10
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      -1000,
+      500
+    ],
+    [
+      100000,
+      100000
+    ],
+    [
+      500000,
+      4500000
+    ],
+    [
+      -10,
+      -20
+    ]
+  ],
+  "rotations_degrees": [
+    0,
+    30,
+    90,
+    180
+  ],
+  "methods": [
+    "world-unadapted",
+    "canonical-ego",
+    "relative-participant",
+    "relative-ego"
+  ],
+  "rtol": 1e-06,
+  "atol": 1e-09,
+  "singular_denominator_threshold": 0,
+  "grid_definition": null,
+  "author_constants_available": false,
+  "all_scenes_and_coefficients_authored": true,
+  "expected_cases": 2080,
+  "no_probability_or_calibration_claim": true
+}
