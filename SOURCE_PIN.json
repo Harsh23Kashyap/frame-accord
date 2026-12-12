@@ -1,0 +1,12 @@
+{
+  "paper": "https://arxiv.org/abs/2506.15868",
+  "paper_pdf_sha256": "1a0354cc8b496998d5cf100e0aafa957c7e5000b2bcb5bfdb3562aa715704280",
+  "paper_version": "2506.15868v1",
+  "predecessor_repository": "https://github.com/Zewei-Zhou/V2XPnP",
+  "predecessor_head": "62d216cd8132e1dbee41bfefb54f19171a8096a1",
+  "predecessor_readme_sha256": "234699abfc4f00aed436ccffcc9b4da04a0ee678b8c9385d729591f464a9cebb",
+  "cooperrisk_code_obtained": false,
+  "dataset_obtained": false,
+  "native_pipeline_run": false,
+  "study_basis": "Literal printed Eq4\u20139; authored inputs only"
+}
