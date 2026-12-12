@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A coordinate-contract study related to CooperRisk. Inspect saved frame conversions, heading choices and numerical boundaries."
+    />
+    <title>Frame Accord · Keep the coordinate contract</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&display=optional"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a href="#desk" class="skip">Skip to coordinate workbench</a>
+    <header>
+      <a class="brand" href="#"
+        ><svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M5 30h25V5M10 35V10h25" />
+          <circle cx="10" cy="30" r="4" /></svg
+        >Frame Accord</a
+      >
+      <nav aria-label="Main">
+        <a href="#study">Study notes</a
+        ><a href="https://github.com/Harsh23Kashyap/frame-accord"
+          >Code & evidence</a
+        ><button id="theme">Dark mode</button>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">
+            An input-contract extension related to Jiaqi Ma and colleagues’
+            CooperRisk
+          </p>
+          <h1>Move the origin.<br /><em>Keep the meaning.</em></h1>
+          <p class="lead">
+            A one-step coordinate adapter matched a conventional ego-frame
+            conversion in all 2,080 authored cases. Another heading choice
+            remained origin-invariant but disagreed in 720 cases.
+          </p>
+          <a class="cta" href="#desk"
+            >Inspect a coordinate change <span aria-hidden="true">↗</span></a
+          >
+          <p class="limit">
+            Illustrative constants and authored scenes. This checks a
+            component’s inputs; it does not reproduce the authors’ predictor,
+            planner or safety results.
+          </p>
+        </div>
+        <div class="hero-figure">
+          <svg
+            viewBox="0 0 440 350"
+            role="img"
+            aria-label="A fixed pair of vehicles can be described in different coordinate frames. A coordinate change does not move the vehicles."
+          >
+            <defs>
+              <pattern
+                id="hero-grid"
+                width="30"
+                height="30"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M30 0H0V30"
+                  fill="none"
+                  stroke="#bbd0bf"
+                  stroke-width=".6"
+                />
+              </pattern>
+            </defs>
+            <rect
+              x="10"
+              y="10"
+              width="420"
+              height="325"
+              rx="28"
+              fill="url(#hero-grid)"
+            />
+            <g fill="none" stroke-width="3">
+              <path d="M75 275V70m0 205h245" stroke="#31533f" />
+              <path
+                d="M165 235 310 90m-145 145 145 145"
+                stroke="#3158b4"
+                stroke-dasharray="6 5"
+              />
+            </g>
+            <rect
+              x="100"
+              y="203"
+              width="65"
+              height="30"
+              rx="8"
+              fill="#31533f"
+            />
+            <path
+              d="m150 211 10 7-10 7"
+              fill="none"
+              stroke="#eff7ef"
+              stroke-width="3"
+            />
+            <g transform="translate(280 135) rotate(-50)">
+              <rect
+                x="-32"
+                y="-15"
+                width="65"
+                height="30"
+                rx="8"
+                fill="#3158b4"
+              />
+              <path
+                d="m17-7 10 7-10 7"
+                fill="none"
+                stroke="#eff7ef"
+                stroke-width="3"
+              />
+            </g>
+            <g
+              fill="#183e2a"
+              font-family="Source Sans 3,Trebuchet MS,sans-serif"
+              font-size="17"
+            >
+              <text x="95" y="195">Same vehicles</text>
+              <text x="105" y="310">Different coordinate descriptions</text>
+            </g>
+          </svg>
+          <p>
+            The adapter ties the conventional conversion. It does not establish
+            a better risk model.
+          </p>
+        </div>
+      </section>
+      <section id="desk" aria-labelledby="desk-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Coordinate audit · saved calculations</p>
+            <h2 id="desk-title">Change the description, inspect the field.</h2>
+          </div>
+          <div class="actions">
+            <button id="json" disabled>Export audit</button
+            ><button id="csv" disabled>Download origin CSV</button>
+          </div>
+        </div>
+        <p id="status" role="status">
+          Loading and checking saved calculations…
+        </p>
+        <button id="retry" hidden>Retry saved evidence</button>
+        <div id="workspace" hidden>
+          <div
+            id="scenes"
+            role="group"
+            aria-label="Authored vehicle scene"
+          ></div>
+          <div class="settings">
+            <div>
+              <p class="label">Illustrative coefficients</p>
+              <div
+                id="coefficients"
+                role="group"
+                aria-label="Positive coefficient profile"
+              ></div>
+              <p id="coefficient-values" class="muted"></p>
+            </div>
+            <div>
+              <p class="label">Coordinate rotation</p>
+              <div
+                id="rotations"
+                role="group"
+                aria-label="Passive coordinate rotation"
+              ></div>
+            </div>
+          </div>
+          <p class="label">Coordinate translation · metres</p>
+          <div
+            id="origins"
+            role="group"
+            aria-label="Saved coordinate origin offset"
+          ></div>
+          <div class="figures">
+            <div>
+              <h3>Unchanged physical scene</h3>
+              <div
+                class="chart-scroll"
+                role="region"
+                aria-label="Fixed vehicle scene, horizontally scrollable"
+                tabindex="0"
+              >
+                <svg
+                  id="scene"
+                  viewBox="0 0 600 400"
+                  role="img"
+                  aria-label="Authored vehicles in a fixed physical view, with selected coordinate labels"
+                ></svg>
+              </div>
+              <p class="muted">
+                Positions in the drawing stay fixed. The labels show the
+                selected coordinate description; changing the map origin is not
+                vehicle motion.
+              </p>
+            </div>
+            <div>
+              <h3>Response across saved origins</h3>
+              <div
+                class="chart-scroll"
+                role="region"
+                aria-label="Origin response chart, horizontally scrollable"
+                tabindex="0"
+              >
+                <svg
+                  id="response"
+                  viewBox="0 0 650 360"
+                  role="img"
+                  aria-label="Four formula responses across ten origin presets, on a logarithmic ratio scale"
+                ></svg>
+              </div>
+              <p class="muted">
+                Logarithmic magnitude ratio to canonical origin 0. Singular or
+                ill-conditioned values are gaps, never zeros. Presets are
+                discrete coordinate offsets, not time.
+              </p>
+            </div>
+          </div>
+          <div
+            id="focus"
+            role="group"
+            aria-label="Highlight formula interpretation"
+          ></div>
+          <p id="chart-note" class="muted"></p>
+          <div
+            class="table-scroll"
+            role="region"
+            aria-label="Exact saved formula values, horizontally scrollable"
+            tabindex="0"
+          >
+            <table>
+              <caption>
+                Saved magnitude and coordinate offsets · no probability or
+                safety threshold
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Interpretation</th>
+                  <th scope="col">Longitudinal offset</th>
+                  <th scope="col">Lateral offset</th>
+                  <th scope="col">Magnitude</th>
+                  <th scope="col">Numerical status</th>
+                </tr>
+              </thead>
+              <tbody id="values"></tbody>
+            </table>
+          </div>
+          <p id="agreement" class="agreement"></p>
+          <div class="conversion">
+            <div class="section-head">
+              <h3>Follow the conventional conversion</h3>
+              <button id="play">Play conversion</button>
+            </div>
+            <svg
+              id="steps"
+              viewBox="0 0 900 150"
+              role="img"
+              aria-label="World coordinates, ego origin and heading conversion, matching relative-participant result"
+            ></svg>
+            <p class="muted">
+              A finite explanatory highlight over the saved case. No new model
+              inference is performed.
+            </p>
+          </div>
+          <label for="note">Review note</label
+          ><textarea
+            id="note"
+            rows="3"
+            placeholder="Which frame assumption would you clarify?"
+          ></textarea>
+          <p class="muted">
+            Notes stay in this browser when storage is available. Export
+            includes all ten saved origins for this scene, rotation and
+            coefficient profile.
+          </p>
+        </div>
+      </section>
+      <section id="study">
+        <h2>What does this establish?</h2>
+        <details>
+          <summary>The input convention matters</summary>
+          <p>
+            Section III.A of
+            <a href="https://arxiv.org/abs/2506.15868">CooperRisk</a>, by
+            Mingyue Lei, Zewei Zhou, Hongchen Li, Jia Hu and Jiaqi Ma, specifies
+            a unified ego-CAV frame. The unadapted world-input method
+            deliberately bypasses that convention. Its origin dependence is an
+            integration diagnostic, not evidence of a defect in the authors’
+            code.
+          </p>
+          <p>
+            The one-step participant-heading expression matches a conventional
+            world-to-ego conversion. Using the ego heading also preserves origin
+            invariance, but changes the anisotropic field in 720 of 2,080
+            authored cases. Invariance alone is not enough to establish that an
+            adapter preserves the intended calculation.
+          </p>
+        </details>
+        <details>
+          <summary>Exact checks, numerical boundaries and reproduction</summary>
+          <p>
+            Thirteen authored scenes, four positive coefficient profiles, ten
+            translations and four rotations give 2,080 cases and 8,320 formula
+            evaluations. An independent 80-digit complex-plane implementation
+            checks every quantity, the adapter algebra and all summaries. A
+            fresh run reproduced both saved result files byte for byte.
+          </p>
+          <p>
+            Among 1,920 eligible noncoincident transformations, both the
+            canonical and participant-relative methods have zero invariance
+            violations at the frozen tolerance. The deliberately unadapted world
+            method has 864 violations among 1,440 finite-reference comparisons,
+            with 480 additional comparisons numerically degenerate or singular.
+            The maximum relative change among its finite-reference comparisons
+            is 3.131. Those counts describe this finite authored input set.
+          </p>
+          <p>
+            Coincident positions produce singularities in the canonical and
+            relative methods. Positive denominators below 10⁻⁹ are flagged as
+            ill-conditioned; their raw quotient remains in the records but is
+            excluded from finite-reference ratios. This conditioning rule was
+            frozen before execution, following algebraic inspection. No epsilon,
+            clipping or calibrated danger threshold was added.
+          </p>
+        </details>
+        <details>
+          <summary>Missing artifacts and limits</summary>
+          <p>
+            The complete eight-page paper was read and the printed risk
+            equations were inspected visually. No identifiable CooperRisk
+            implementation was obtained from the inspected paper links and
+            focused searches. The cited V2XPnP predecessor repository provided
+            dataset links and a release schedule, but no usable code or
+            annotations in its inspected tree. These are dated acquisition
+            observations, not proof that no implementation exists elsewhere.
+          </p>
+          <p>
+            The paper does not specify numeric risk constants; these four
+            profiles are illustrative. No real traffic data, cooperative
+            perception model, Gaussian predictor, MPC planner, communication
+            robustness test or collision-rate benchmark was run. The paper’s
+            reported 44.35% result is not reproduced or improved here. The
+            application is a coordinate review aid, not a driving monitor. No
+            affiliation or endorsement is implied.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      Harsh Kashyap · Coordinate assumptions, saved calculations and explicit
+      boundaries.
+    </footer>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
