@@ -1,0 +1,11 @@
+{
+  "PROTOCOL.md": "46952020e3d9d4c43b0ccd6c2abdc6dccb8c4a658c2d983b0c56b20e4ae7ab89",
+  "PRE_EXECUTION_NUMERICS.md": "1023a7b3877a43b87ad0f7188ba6c60b8bb5cea4120657acef18a7c934cdda9f",
+  "SOURCE_PIN.json": "9af42f7a2cb3ca4dd813f3cc1e6a650221ae6710c127181d09b860d9ddb350e3",
+  "STUDY_INPUTS.json": "7837fcaaa01e5c2bc19f1b4098cb343ff5ecd53df04bf76e3fa7834bf22dac0d",
+  "requirements.txt": "a699f46ed76bd216f1081b6b2330e4fb45d7c8c5a5354b208694d6590a5a8645",
+  "study/run.py": "fd9acfc6183b21822d5e1bf09f9d645373c0a17af119c3d5a6a9afae746831d4",
+  "study/check.py": "569ca93b2b393bfcca05e4afb30c94def96abb90a4d25f0908576dce980ec7be",
+  "results/first/records.json": "0ed482a9e478f536297dbe00f3169250c778c6c27880aeceaf4d5fcea453f58c",
+  "results/first/summary.json": "59e813a917384d7d4807d28e8ce37b96a6ed8fa53e73e7f86c333f7f1d5c849e"
+}
