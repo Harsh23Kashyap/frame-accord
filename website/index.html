@@ -187,7 +187,7 @@
               <div
                 class="chart-scroll"
                 role="region"
-                aria-label="Fixed vehicle scene, horizontally scrollable"
+                aria-label="Fixed vehicle scene"
                 tabindex="0"
               >
                 <svg
@@ -197,6 +197,13 @@
                   aria-label="Authored vehicles in a fixed physical view, with selected coordinate labels"
                 ></svg>
               </div>
+              <dl class="coordinate-labels">
+                <dt>Ego coordinates</dt>
+                <dd id="ego-coordinates"></dd>
+                <dt>Other coordinates</dt>
+                <dd id="other-coordinates"></dd>
+              </dl>
+              <p id="coordinate-rotation" class="muted"></p>
               <p class="muted">
                 Positions in the drawing stay fixed. The labels show the
                 selected coordinate description; changing the map origin is not
@@ -231,6 +238,32 @@
             aria-label="Highlight formula interpretation"
           ></div>
           <p id="chart-note" class="muted"></p>
+          <details>
+            <summary>Read all ten origin ratios</summary>
+            <div
+              class="table-scroll"
+              role="region"
+              aria-label="All saved origin ratios, horizontally scrollable"
+              tabindex="0"
+            >
+              <table>
+                <caption>
+                  Magnitude divided by canonical origin 0. Numerical gaps remain
+                  gaps.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Origin and offset</th>
+                    <th scope="col">World input, unadapted</th>
+                    <th scope="col">Canonical ego conversion</th>
+                    <th scope="col">Relative participant</th>
+                    <th scope="col">Relative ego heading</th>
+                  </tr>
+                </thead>
+                <tbody id="ratios"></tbody>
+              </table>
+            </div>
+          </details>
           <div
             class="table-scroll"
             role="region"
@@ -266,10 +299,7 @@
               role="img"
               aria-label="World coordinates, ego origin and heading conversion, matching relative-participant result"
             ></svg>
-            <p class="muted">
-              A finite explanatory highlight over the saved case. No new model
-              inference is performed.
-            </p>
+            <p class="muted">Highlights the saved conversion in three steps.</p>
           </div>
           <label for="note">Review note</label
           ><textarea
@@ -278,9 +308,10 @@
             placeholder="Which frame assumption would you clarify?"
           ></textarea>
           <p class="muted">
-            Notes stay in this browser when storage is available. Export
-            includes all ten saved origins for this scene, rotation and
-            coefficient profile.
+            Notes stay in this tab if browser storage is blocked, or persist in
+            this browser when storage is available. JSON includes your note and
+            selected view. Both downloads include all ten saved origins for this
+            scene, rotation and coefficient profile.
           </p>
         </div>
       </section>

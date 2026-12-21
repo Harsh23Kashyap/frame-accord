@@ -17,25 +17,35 @@ let data,
   stage = 0,
   timer = null,
   current;
+const notes = new Map();
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let loadEpoch = 0;
+function ready() {
+  return Boolean(data && current && !$("#workspace").hidden);
+}
 function text(s, v) {
   $(s).textContent = v;
 }
 function stop() {
   if (timer) clearInterval(timer);
   timer = null;
-  text("#play", "Play conversion");
+  text("#play", motion.matches ? "Next conversion step" : "Play conversion");
 }
 function key() {
   return `frame-accord-note-${scene}-${coefficient}-${rotation}`;
 }
 function restore() {
-  try {
-    $("#note").value = localStorage.getItem(key()) || "";
-  } catch {
-    $("#note").value = "";
+  if (!notes.has(key())) {
+    try {
+      notes.set(key(), localStorage.getItem(key()) || "");
+    } catch {
+      notes.set(key(), "");
+    }
   }
+  $("#note").value = notes.get(key());
 }
 function choose(update, restoreNote = true) {
+  if (!ready()) return;
   stop();
   update();
   stage = 0;
@@ -44,14 +54,20 @@ function choose(update, restoreNote = true) {
 }
 function buttons(id, items, value, onSelect) {
   const box = $(id);
+  const previous = box.contains(document.activeElement)
+    ? document.activeElement.id
+    : null;
   box.replaceChildren();
   for (const item of items) {
     const b = document.createElement("button");
+    b.id = `${id.slice(1)}-${item.id}`;
     b.textContent = item.label;
     b.setAttribute("aria-pressed", String(item.id === value));
     b.onclick = () => onSelect(item.id);
     box.append(b);
   }
+  if (previous)
+    document.getElementById(previous)?.focus({ preventScroll: true });
 }
 function colors() {
   const c = getComputedStyle(document.body);
@@ -65,33 +81,47 @@ function colors() {
   );
 }
 function sceneFigure() {
-  const s = data.config.scenes.find((s) => s.id === scene),
-    points = [s.ego, s.other],
-    cx = (s.ego[0] + s.other[0]) / 2,
-    cy = (s.ego[1] + s.other[1]) / 2,
-    extent = Math.max(
-      20,
-      Math.abs(s.ego[0] - s.other[0]) + 12,
-      Math.abs(s.ego[1] - s.other[1]) + 12,
-    ),
-    scale = 250 / extent,
-    X = (x) => 300 + (x - cx) * scale,
-    Y = (y) => 180 - (y - cy) * scale;
+  const s = data.config.scenes.find((s) => s.id === scene);
+  const width = $("#scene").getBoundingClientRect().width;
+  const cx = (s.ego[0] + s.other[0]) / 2;
+  const cy = (s.ego[1] + s.other[1]) / 2;
+  const extent = Math.max(
+    20,
+    Math.abs(s.ego[0] - s.other[0]) + 12,
+    Math.abs(s.ego[1] - s.other[1]) + 12,
+  );
+  const scale = Math.min(width - 90, 250) / extent;
+  const X = (x) => width / 2 + (x - cx) * scale;
+  const Y = (y) => 145 - (y - cy) * scale;
+  $("#scene").setAttribute("viewBox", `0 0 ${width} 290`);
   let svg = "";
   for (let i = 0; i <= 10; i++) {
-    const p = 50 + i * 50;
-    svg += `<path class="grid" d="M${p} 30V310M50 ${30 + i * 28}H550"/>`;
+    const x = 25 + (i * (width - 50)) / 10;
+    svg += `<path class="grid" d="M${x} 20V270M25 ${20 + i * 25}H${width - 25}"/>`;
   }
   svg += `<path d="M${X(s.ego[0])} ${Y(s.ego[1])}L${X(s.other[0])} ${Y(s.other[1])}" stroke="${colors()["relative-ego"]}" stroke-dasharray="5 5" fill="none"/>`;
-  points.forEach((p, i) => {
+  [s.ego, s.other].forEach((p, i) => {
     const px = X(p[0]),
-      py = Y(p[1]),
-      heading = i ? s.other_heading : s.ego_heading,
-      coords = i ? current.transformed.other : current.transformed.ego;
-    svg += `<g transform="translate(${px} ${py}) rotate(${-heading})"><rect class="${i ? "other-car" : "ego-car"}" x="-23" y="-12" width="46" height="24" rx="6"/><path class="car-mark" d="m9-6 7 6-7 6"/></g><text x="${Math.min(450, Math.max(10, px - 50))}" y="${Math.max(18, py + (i ? 38 : -25))}" font-size="15">${i ? "Other" : "Ego"}</text>`;
+      py = Y(p[1]);
+    const heading = i ? s.other_heading : s.ego_heading;
+    const otherY = Y((i ? s.ego : s.other)[1]);
+    const below = Math.abs(py - otherY) < 30 ? Boolean(i) : py > otherY;
+    const labelY = Math.min(280, Math.max(18, py + (below ? 45 : -35)));
+    svg += `<g transform="translate(${px} ${py}) rotate(${-heading})"><rect class="${i ? "other-car" : "ego-car"}" x="-23" y="-12" width="46" height="24" rx="6"/><path class="car-mark" d="m9-6 7 6-7 6"/></g><text x="${Math.min(width - 55, Math.max(10, px - 25))}" y="${labelY}" font-size="15">${i ? "Other" : "Ego"}</text>`;
   });
-  svg += `<text x="30" y="325" font-size="15">Ego coordinates: ${current.transformed.ego.map((v) => v.toFixed(3)).join(", ")}</text><text x="30" y="352" font-size="15">Other coordinates: ${current.transformed.other.map((v) => v.toFixed(3)).join(", ")}</text><text x="30" y="385" font-size="14">Fixed physical view · coordinate rotation ${current.rotation_degrees}°</text>`;
   $("#scene").innerHTML = svg;
+  text(
+    "#ego-coordinates",
+    current.transformed.ego.map((v) => v.toFixed(3)).join(", "),
+  );
+  text(
+    "#other-coordinates",
+    current.transformed.other.map((v) => v.toFixed(3)).join(", "),
+  );
+  text(
+    "#coordinate-rotation",
+    `Coordinate rotation ${current.rotation_degrees}°. The physical view stays fixed.`,
+  );
 }
 function responseFigure() {
   const rows = origins(data, scene, coefficient, rotation),
@@ -123,9 +153,9 @@ function responseFigure() {
   for (let k = 0; k < 5; k++) {
     const v = low + ((high - low) * k) / 4,
       y = Y(v);
-    svg += `<path class="response-grid" d="M65 ${y}H610"/><text x="55" y="${y + 5}" text-anchor="end" font-size="13">10^${v.toFixed(1)}</text>`;
+    svg += `<path class="response-grid" d="M65 ${y}H610"/><text x="55" y="${y + 5}" text-anchor="end" font-size="14">10^${v.toFixed(1)}</text>`;
   }
-  svg += `<path d="M65 ${Y(0)}H610" stroke="${col["canonical-ego"]}" stroke-dasharray="3 5"/><text x="70" y="${Y(0) - 7}" font-size="13">canonical origin 0 = 1</text><path d="M${X(origin)} 35V285" stroke="${col[focus]}" stroke-dasharray="2 4"/>`;
+  svg += `<path d="M65 ${Y(0)}H610" stroke="${col["canonical-ego"]}" stroke-dasharray="3 5"/><path d="M${X(origin)} 35V285" stroke="${col[focus]}" stroke-dasharray="2 4"/>`;
   for (const { m, values } of series) {
     let prev = null;
     values.forEach((v, i) => {
@@ -142,26 +172,89 @@ function responseFigure() {
   for (let i = 0; i < 10; i++)
     svg += `<text x="${X(i)}" y="308" text-anchor="middle" font-size="14">${i}</text>`;
   svg +=
-    '<text x="65" y="342" font-size="14">Saved origin index · magnitude ratio on log10 scale</text>';
+    '<text x="65" y="342" font-size="14">Origin preset · canonical origin 0 has ratio 1</text>';
   $("#response").innerHTML = svg;
   text(
     "#chart-note",
     `${series.reduce((n, s) => n + s.values.filter((v) => v === null).length, 0)} numerical gaps among 40 values in this view. Canonical and participant-relative curves coincide; the dashed relative curve overlays the conventional control.`,
   );
 }
+function ratioTable() {
+  const rows = origins(data, scene, coefficient, rotation);
+  const ref = rows[0].values["canonical-ego"];
+  $("#ratios").replaceChildren();
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = `${row.origin_index}: (${row.translation.join(", ")})`;
+    tr.append(label);
+    for (const method of methods) {
+      const td = document.createElement("td");
+      const value = row.values[method];
+      td.textContent =
+        ref.status !== "finite"
+          ? "No finite reference"
+          : value.status === "finite"
+            ? format(value.risk / ref.risk)
+            : `Gap (${value.status})`;
+      tr.append(td);
+    }
+    $("#ratios").append(tr);
+  }
+}
 function conversion() {
+  if (!current) return;
   const labels = [
     "World-coordinate pair",
     "Ego origin + heading",
     "Same participant-relative value",
   ];
+  const width = Math.max(220, $("#steps").getBoundingClientRect().width);
+  const vertical = width < 800;
+  const boxWidth = vertical ? width - 20 : (width - 80) / 3;
+  $("#steps").setAttribute("viewBox", `0 0 ${width} ${vertical ? 325 : 140}`);
   $("#steps").innerHTML = labels
-    .map(
-      (l, i) =>
-        `<rect class="${i === stage ? "lit" : ""}" x="${10 + i * 300}" y="30" width="270" height="85" rx="15"/><text class="${i === stage ? "lit-text" : ""}" x="${145 + i * 300}" y="66" text-anchor="middle" font-size="16">${l}</text><text class="${i === stage ? "lit-text" : ""}" x="${145 + i * 300}" y="91" text-anchor="middle" font-size="14">${i === 0 ? "Use explicit world poses" : i === 1 ? "Conventional two-stage adapter" : format(current.values["canonical-ego"].risk)}</text>${i < 2 ? `<path d="M${282 + i * 300} 72h24m-8-7 8 7-8 7"/>` : ""}`,
-    )
+    .map((label, i) => {
+      const x = vertical ? 10 : 10 + i * (boxWidth + 30);
+      const y = vertical ? 10 + i * 110 : 25;
+      const detail =
+        i === 0
+          ? "Use explicit world poses"
+          : i === 1
+            ? "Conventional two-stage adapter"
+            : format(current.values["canonical-ego"].risk);
+      const arrow =
+        i >= 2
+          ? ""
+          : vertical
+            ? `<path d="M${width / 2} ${y + 88}v19m-6-6 6 6 6-6"/>`
+            : `<path d="M${x + boxWidth + 3} 67h24m-7-6 7 6-7 6"/>`;
+      const center = x + boxWidth / 2;
+      const narrow = boxWidth < 300;
+      const lines = narrow
+        ? [
+            ["World-coordinate pair"],
+            ["Ego origin + heading"],
+            ["Same participant-", "relative value"],
+          ][i]
+        : [label];
+      const title = lines
+        .map(
+          (line, j) =>
+            `<tspan x="${center}" y="${y + (lines.length > 1 ? 24 + j * 19 : 34)}">${line}</tspan>`,
+        )
+        .join("");
+      return `<rect class="${i === stage ? "lit" : ""}" x="${x}" y="${y}" width="${boxWidth}" height="85" rx="15"/><text class="${i === stage ? "lit-text" : ""}" x="${x + boxWidth / 2}" y="${y + 34}" text-anchor="middle" font-size="16">${title}</text><text class="${i === stage ? "lit-text" : ""}" x="${x + boxWidth / 2}" y="${y + (lines.length > 1 ? 68 : 60)}" text-anchor="middle" font-size="14">${detail}</text>${arrow}`;
+    })
     .join("");
 }
+new ResizeObserver(() => {
+  if (ready()) {
+    sceneFigure();
+    conversion();
+  }
+}).observe($("#steps").parentElement);
 function render() {
   current = selected(data, scene, coefficient, rotation, origin);
   buttons(
@@ -253,6 +346,7 @@ function render() {
   );
   sceneFigure();
   responseFigure();
+  ratioTable();
   conversion();
 }
 function download(name, body, type) {
@@ -264,7 +358,10 @@ function download(name, body, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 async function load() {
+  const epoch = ++loadEpoch;
   stop();
+  data = undefined;
+  current = undefined;
   $("#workspace").hidden = true;
   $("#json").disabled = $("#csv").disabled = true;
   $("#retry").hidden = true;
@@ -272,8 +369,13 @@ async function load() {
   try {
     const p = await fetch("release.json", { cache: "no-store" });
     if (!p.ok) throw Error(`release.json returned ${p.status}`);
-    const pin = await p.json(),
-      r = await fetch("data.json", { cache: "no-store" });
+    const pin = await p.json();
+    if (
+      pin.data_sha256 !==
+      "523e053580133a9bb27733dc88073fc6035c814e35a00dfdd4161a1343137aac"
+    )
+      throw Error("Unexpected saved evidence pin");
+    const r = await fetch("data.json", { cache: "no-store" });
     if (!r.ok) throw Error(`data.json returned ${r.status}`);
     const raw = await r.arrayBuffer(),
       h = Array.from(
@@ -281,6 +383,7 @@ async function load() {
         (x) => x.toString(16).padStart(2, "0"),
       ).join("");
     if (h !== pin.data_sha256) throw Error("Saved evidence hash mismatch");
+    if (epoch !== loadEpoch) return;
     data = JSON.parse(new TextDecoder().decode(raw));
     if (data.cases.length !== 2080) throw Error("Coordinate census missing");
     $("#workspace").hidden = false;
@@ -288,6 +391,11 @@ async function load() {
     restore();
     render();
   } catch (e) {
+    if (epoch !== loadEpoch) return;
+    data = undefined;
+    current = undefined;
+    $("#workspace").hidden = true;
+    $("#json").disabled = $("#csv").disabled = true;
     text(
       "#status",
       `Evidence unavailable: ${e.message}. Stale audit hidden; exports disabled.`,
@@ -296,26 +404,33 @@ async function load() {
   }
 }
 $("#note").oninput = () => {
+  if (!ready()) return;
+  notes.set(key(), $("#note").value);
   try {
     localStorage.setItem(key(), $("#note").value);
   } catch {}
 };
-$("#json").onclick = () =>
+$("#json").onclick = () => {
+  if (!ready()) return;
   download(
     "frame-accord-audit.json",
     JSON.stringify(audit(data, current, focus, $("#note").value), null, 2) +
       "\n",
     "application/json",
   );
-$("#csv").onclick = () =>
+};
+$("#csv").onclick = () => {
+  if (!ready()) return;
   download("frame-accord-origins.csv", csv(data, current), "text/csv");
+};
 $("#retry").onclick = load;
 $("#play").onclick = () => {
+  if (!ready()) return;
   if (timer) {
     stop();
     return;
   }
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (motion.matches) {
     stage = (stage + 1) % 3;
     conversion();
     return;
@@ -338,8 +453,10 @@ $("#theme").onclick = () => {
     "#theme",
     document.body.classList.contains("dark") ? "Light mode" : "Dark mode",
   );
-  if (data) render();
+  if (ready()) render();
 };
+motion.addEventListener("change", stop);
+$("#note").addEventListener("focus", stop);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
 });
@@ -348,5 +465,5 @@ new IntersectionObserver(
     if (!es[0].isIntersecting) stop();
   },
   { threshold: 0 },
-).observe($("#desk"));
+).observe($("#steps"));
 load();

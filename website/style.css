@@ -55,9 +55,7 @@ button {
   background: var(--panel);
   color: var(--ink);
   cursor: pointer;
-  transition:
-    background 0.15s,
-    transform 0.15s;
+  transition: transform 0.15s;
 }
 button:hover {
   border-color: var(--ink);
@@ -364,7 +362,7 @@ tr.focused {
 .conversion rect.lit {
   fill: var(--accent);
 }
-.conversion text.lit-text {
+#steps text.lit-text {
   fill: var(--active);
 }
 .conversion path {
@@ -514,4 +512,26 @@ footer {
 .hero-figure svg {
   background: #eef4ee;
   border-radius: 25px;
+}
+
+#steps {
+  min-width: 0;
+}
+
+#scene {
+  min-width: 0;
+}
+#response {
+  min-width: 650px;
+}
+.coordinate-labels {
+  margin: 12px 0;
+}
+.coordinate-labels dt {
+  font-weight: 600;
+}
+.coordinate-labels dd {
+  margin: 2px 0 12px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
